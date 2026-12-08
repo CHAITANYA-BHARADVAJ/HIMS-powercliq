@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Icon } from "../common/Icon";
 import { StatusBadge } from "../common/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../services/api";
-import { BLOOD_GROUP_ENUM, GENDER_ENUM, ROLES, toDateString } from "../../types";
+import { ROLES } from "../../types";
 
 const PUBLIC_DEPARTMENTS = [
   { code: "CARD", name: "Cardiology", desc: "Heart & vascular outpatient care, ECG, and cardiac consults." },
@@ -20,21 +19,10 @@ export function FrontPage({ navigate }) {
   const [departments, setDepartments] = useState([]);
   const [doctors, setDoctors] = useState([]);
 
-  const [authMode, setAuthMode] = useState("login"); // "login" | "register"
   const [identifier, setIdentifier] = useState("");
   const [verification, setVerification] = useState("");
-  const [regForm, setRegForm] = useState({
-    first_name: "",
-    last_name: "",
-    date_of_birth: "",
-    gender: "male",
-    blood_group: "",
-    phone: "",
-    email: "",
-  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -73,9 +61,8 @@ export function FrontPage({ navigate }) {
   async function handlePatientLogin(e) {
     e.preventDefault();
     setError("");
-    setSuccessMsg("");
     if (!identifier.trim() || !verification.trim()) {
-      return setError("Enter your UHID or Phone, and Date of Birth or Phone to verify.");
+      return setError("Enter your UHID or Phone, and Date of Birth to verify.");
     }
     try {
       setSubmitting(true);
@@ -83,41 +70,6 @@ export function FrontPage({ navigate }) {
       navigate("/patient");
     } catch (err) {
       setError(err.message || "Patient sign-in failed.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handlePatientRegister(e) {
-    e.preventDefault();
-    setError("");
-    setSuccessMsg("");
-    if (!regForm.first_name.trim() || !regForm.last_name.trim()) {
-      return setError("First name and Last name are required.");
-    }
-    if (!regForm.date_of_birth) {
-      return setError("Date of birth is required.");
-    }
-    if (!/^\+?[0-9]{10,15}$/.test(regForm.phone.trim())) {
-      return setError("Phone must be 10-15 digits (e.g. +919876543210).");
-    }
-    try {
-      setSubmitting(true);
-      const created = await api.createPatient(regForm);
-      setSuccessMsg(`Registered! Your UHID is ${created.uhid}. Signing you in...`);
-      await loginPatient({
-        identifier: created.uhid,
-        verification: regForm.date_of_birth,
-      });
-      navigate("/patient");
-    } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        setError(
-          "Self-registration is currently restricted on the backend to Receptionist/Admin staff (401). Please sign in as Receptionist to register, or enable public patient registration on the backend."
-        );
-      } else {
-        setError(err.message || "Patient registration failed.");
-      }
     } finally {
       setSubmitting(false);
     }
@@ -142,7 +94,7 @@ export function FrontPage({ navigate }) {
               {serverOnline ? "System Online" : "Checking Server"}
             </span>
 
-            {isAuthenticated ? (
+            {isAuthenticated && (
               <>
                 <button
                   type="button"
@@ -155,15 +107,6 @@ export function FrontPage({ navigate }) {
                   Sign Out
                 </button>
               </>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => navigate("/staff-login")}
-              >
-                <Icon name="shield" size={16} />
-                Staff Login (Admin / Doctor / Reception)
-              </button>
             )}
           </div>
         </div>
@@ -213,162 +156,53 @@ export function FrontPage({ navigate }) {
             </div>
           </div>
 
-          {/* Patient Login / Register Card */}
+          {/* Patient Login Card */}
           <div className="panel-card">
-            <div className="panel-header" style={{ marginBottom: 12 }}>
+            <div className="panel-header" style={{ marginBottom: 14 }}>
               <div>
-                <h2>Patient Portal Access</h2>
+                <h2>Patient Portal Sign In</h2>
                 <p className="panel-sub">
-                  Sign in with your UHID / Phone, or register as a new patient.
+                  Verify using your UHID or Phone and Date of Birth.
                 </p>
               </div>
             </div>
 
-            <div className="role-selector-tabs" style={{ gridTemplateColumns: "1fr 1fr" }}>
-              <button
-                type="button"
-                className={`role-tab-btn ${authMode === "login" ? "active" : ""}`}
-                onClick={() => {
-                  setAuthMode("login");
-                  setError("");
-                  setSuccessMsg("");
-                }}
-              >
-                Patient Sign In
-              </button>
-              <button
-                type="button"
-                className={`role-tab-btn ${authMode === "register" ? "active" : ""}`}
-                onClick={() => {
-                  setAuthMode("register");
-                  setError("");
-                  setSuccessMsg("");
-                }}
-              >
-                Register New Patient
-              </button>
-            </div>
-
             {error && <div className="alert-banner is-err">{error}</div>}
-            {successMsg && <div className="alert-banner is-ok">{successMsg}</div>}
 
-            {authMode === "login" ? (
-              <form
-                onSubmit={handlePatientLogin}
-                style={{ display: "flex", flexDirection: "column", gap: 14 }}
-              >
-                <div className="field-group">
-                  <label className="field-label">
-                    UHID or Registered Phone <span className="req">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="e.g. HIMS-YYYY-NNNNN or 10-digit phone"
-                  />
-                </div>
+            <form
+              onSubmit={handlePatientLogin}
+              style={{ display: "flex", flexDirection: "column", gap: 14 }}
+            >
+              <div className="field-group">
+                <label className="field-label">
+                  UHID or Registered Phone <span className="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="e.g. HIMS-YYYY-NNNNN or 10-digit phone"
+                />
+              </div>
 
-                <div className="field-group">
-                  <label className="field-label">
-                    Verification (DOB YYYY-MM-DD) <span className="req">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={verification}
-                    onChange={(e) => setVerification(e.target.value)}
-                    placeholder="YYYY-MM-DD"
-                  />
-                </div>
+              <div className="field-group">
+                <label className="field-label">
+                  Verification (DOB YYYY-MM-DD) <span className="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={verification}
+                  onChange={(e) => setVerification(e.target.value)}
+                  placeholder="YYYY-MM-DD"
+                />
+              </div>
 
-                <button type="submit" className="btn btn-teal btn-lg" disabled={submitting}>
-                  {submitting ? "Verifying..." : "Sign In to Patient Portal"}
-                </button>
-              </form>
-            ) : (
-              <form
-                onSubmit={handlePatientRegister}
-                style={{ display: "flex", flexDirection: "column", gap: 12 }}
-              >
-                <div className="form-grid">
-                  <div className="field-group">
-                    <label className="field-label">First Name <span className="req">*</span></label>
-                    <input
-                      required
-                      value={regForm.first_name}
-                      onChange={(e) => setRegForm({ ...regForm, first_name: e.target.value })}
-                      placeholder="First name"
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label">Last Name <span className="req">*</span></label>
-                    <input
-                      required
-                      value={regForm.last_name}
-                      onChange={(e) => setRegForm({ ...regForm, last_name: e.target.value })}
-                      placeholder="Last name"
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label">Date of Birth <span className="req">*</span></label>
-                    <input
-                      type="date"
-                      required
-                      max={toDateString(new Date())}
-                      value={regForm.date_of_birth}
-                      onChange={(e) => setRegForm({ ...regForm, date_of_birth: e.target.value })}
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label">Gender</label>
-                    <select
-                      value={regForm.gender}
-                      onChange={(e) => setRegForm({ ...regForm, gender: e.target.value })}
-                    >
-                      {GENDER_ENUM.map((g) => (
-                        <option key={g} value={g}>{g}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label">Phone <span className="req">*</span></label>
-                    <input
-                      type="tel"
-                      required
-                      value={regForm.phone}
-                      onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                      placeholder="+919876543210"
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label">Blood Group</label>
-                    <select
-                      value={regForm.blood_group}
-                      onChange={(e) => setRegForm({ ...regForm, blood_group: e.target.value })}
-                    >
-                      <option value="">Select</option>
-                      {BLOOD_GROUP_ENUM.map((bg) => (
-                        <option key={bg} value={bg}>{bg}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="field-group full-span">
-                    <label className="field-label">Email (optional)</label>
-                    <input
-                      type="email"
-                      value={regForm.email}
-                      onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                      placeholder="patient@example.com"
-                    />
-                  </div>
-                </div>
-                <button type="submit" className="btn btn-teal btn-lg" disabled={submitting}>
-                  {submitting ? "Registering..." : "Register & Enter Patient Portal"}
-                </button>
-              </form>
-            )}
+              <button type="submit" className="btn btn-teal btn-lg" disabled={submitting}>
+                {submitting ? "Verifying..." : "Sign In to Patient Portal"}
+              </button>
+            </form>
           </div>
         </section>
 
