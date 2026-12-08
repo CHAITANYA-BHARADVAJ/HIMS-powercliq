@@ -4,27 +4,9 @@ import { useAuth } from "../../context/AuthContext";
 import { ROLES } from "../../types";
 
 const ROLE_OPTIONS = [
-  {
-    key: ROLES.DOCTOR,
-    label: "Doctor",
-    demoId: "DOC-OPD-101",
-    demoEmail: "priya.sharma@hims.hospital",
-    demoPass: "CLINIC-MD-2026",
-  },
-  {
-    key: ROLES.RECEPTIONIST,
-    label: "Receptionist",
-    demoId: "REC-FDK-102",
-    demoEmail: "reception@hims.hospital",
-    demoPass: "DESK-OPD-2026",
-  },
-  {
-    key: ROLES.ADMIN,
-    label: "Admin",
-    demoId: "EMP-ADM-001",
-    demoEmail: "admin@hims.hospital",
-    demoPass: "HIMS-ADM-2026",
-  },
+  { key: ROLES.DOCTOR, label: "Doctor" },
+  { key: ROLES.RECEPTIONIST, label: "Receptionist" },
+  { key: ROLES.ADMIN, label: "Admin" },
 ];
 
 export function StaffLoginPage({ navigate }) {
@@ -123,7 +105,7 @@ export function StaffLoginPage({ navigate }) {
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder={`${activeRoleMeta?.demoId} or ${activeRoleMeta?.demoEmail}`}
+              placeholder="Enter your staff username or email"
             />
           </div>
 
@@ -140,40 +122,9 @@ export function StaffLoginPage({ navigate }) {
 
           <button type="submit" className="btn btn-primary btn-lg" disabled={submitting}>
             <Icon name="shield" size={16} />
-            {submitting ? "Verifying JWT..." : `Sign In as ${activeRoleMeta?.label}`}
+            {submitting ? "Verifying..." : `Sign In as ${activeRoleMeta?.label}`}
           </button>
         </form>
-
-        <div
-          style={{
-            marginTop: 18,
-            padding: 12,
-            borderRadius: "var(--radius-md)",
-            background: "var(--bg-subtle)",
-            fontSize: 12,
-            color: "var(--txt-muted)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-          }}
-        >
-          <div>
-            <strong>Demo {activeRoleMeta?.label}:</strong> {activeRoleMeta?.demoId} /{" "}
-            {activeRoleMeta?.demoPass}
-          </div>
-          <button
-            type="button"
-            className="btn btn-xs btn-outline"
-            onClick={() => {
-              setIdentifier(activeRoleMeta.demoId);
-              setPassword(activeRoleMeta.demoPass);
-              setError("");
-            }}
-          >
-            Fill
-          </button>
-        </div>
       </div>
     </div>
   );

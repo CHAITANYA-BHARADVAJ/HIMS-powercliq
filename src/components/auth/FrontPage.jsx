@@ -266,53 +266,26 @@ export function FrontPage({ navigate }) {
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="e.g. HIMS-2026-00001 or +919876543210"
+                    placeholder="e.g. HIMS-YYYY-NNNNN or 10-digit phone"
                   />
                 </div>
 
                 <div className="field-group">
                   <label className="field-label">
-                    Verification (DOB YYYY-MM-DD or Phone) <span className="req">*</span>
+                    Verification (DOB YYYY-MM-DD) <span className="req">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={verification}
                     onChange={(e) => setVerification(e.target.value)}
-                    placeholder="e.g. 1990-05-15 or +919876543210"
+                    placeholder="YYYY-MM-DD"
                   />
                 </div>
 
                 <button type="submit" className="btn btn-teal btn-lg" disabled={submitting}>
                   {submitting ? "Verifying..." : "Sign In to Patient Portal"}
                 </button>
-
-                <div
-                  style={{
-                    padding: "10px 12px",
-                    borderRadius: "var(--radius-md)",
-                    background: "var(--bg-subtle)",
-                    fontSize: 12,
-                    color: "var(--txt-muted)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8,
-                  }}
-                >
-                  <span>Demo: HIMS-2026-00001 / DOB 1990-05-15</span>
-                  <button
-                    type="button"
-                    className="btn btn-xs btn-outline"
-                    onClick={() => {
-                      setIdentifier("HIMS-2026-00001");
-                      setVerification("1990-05-15");
-                      setError("");
-                    }}
-                  >
-                    Fill Demo
-                  </button>
-                </div>
               </form>
             ) : (
               <form
