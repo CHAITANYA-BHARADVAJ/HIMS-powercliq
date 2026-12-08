@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getConnectionStatus } from "../../services/api";
 import { Icon } from "./Icon";
 
@@ -31,6 +31,15 @@ export function PortalLayout({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isLive = getConnectionStatus();
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKeyDown(e) {
+      if (e.key === "Escape") setMobileOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   return (
     <div className="portal-shell">

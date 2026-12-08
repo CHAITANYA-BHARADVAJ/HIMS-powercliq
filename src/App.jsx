@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
+import { AdminPortal } from "./components/admin/AdminPortal";
+import { FrontPage } from "./components/auth/FrontPage";
+import { StaffLoginPage } from "./components/auth/StaffLoginPage";
 import { ProtectedRoute } from "./components/common/ProtectedRoute";
+import { DoctorPortal } from "./components/doctor/DoctorPortal";
+import { PatientPortal } from "./components/patient/PatientPortal";
+import { PaymentLinkPage } from "./components/patient/PaymentLinkPage";
+import { ReceptionistPortal } from "./components/receptionist/ReceptionistPortal";
 import { AuthProvider } from "./context/AuthContext";
-import { AdminPortal } from "./pages/admin/AdminPortal";
-import { DoctorPortal } from "./pages/doctor/DoctorPortal";
-import { FrontPage } from "./pages/FrontPage";
-import { PatientPortal } from "./pages/patient/PatientPortal";
-import { PaymentLinkPage } from "./pages/PaymentLinkPage";
-import { ReceptionistPortal } from "./pages/receptionist/ReceptionistPortal";
-import { StaffLoginPage } from "./pages/StaffLoginPage";
 import { ROLES } from "./types";
 
 function AppRouter() {

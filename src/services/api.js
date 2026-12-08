@@ -338,12 +338,10 @@ export const api = {
       });
       return normPatient(created);
     } catch (err) {
-      if (
-        err.status === 409 ||
-        /patients_phone_key|duplicate key/i.test(err.message || "")
-      ) {
+      if (err.status === 409) {
         throw new Error(
-          "This phone number is already registered to an existing patient. Use a different phone number, or have the backend drop the unique constraint on patients.phone."
+          err.message ||
+            "A patient with the same name, date of birth, and phone number is already registered."
         );
       }
       throw err;
